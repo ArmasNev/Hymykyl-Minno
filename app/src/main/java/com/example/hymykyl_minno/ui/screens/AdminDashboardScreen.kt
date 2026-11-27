@@ -1337,124 +1337,242 @@ private fun SidebarEditorSection(
         Spacer(modifier = Modifier.height((16 * scaleFactor).dp))
 
         // FI Card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = Color.White)
-        ) {
-            Column(modifier = Modifier.padding((16 * scaleFactor).dp)) {
-                Text("Suomi (FI)", fontWeight = FontWeight.Bold, fontSize = (18 * scaleFactor).sp, color = MainOrange)
-                Spacer(modifier = Modifier.height((8 * scaleFactor).dp))
-                OutlinedTextField(
-                    value = titleFi,
-                    onValueChange = { titleFi = it },
-                    label = { Text("Sivupalkin otsikko (FI)") },
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Spacer(modifier = Modifier.height((8 * scaleFactor).dp))
-                OutlinedTextField(
-                    value = descFi,
-                    onValueChange = { descFi = it },
-                    label = { Text("Sivupalkin kuvausteksti (FI)") },
-                    modifier = Modifier.fillMaxWidth(),
-                    minLines = 2
-                )
-            }
-        }
+        SidebarLanguageCard(
+            languageLabel = "Suomi (FI)",
+            titleText = titleFi,
+            descText = descFi,
+            onTitleChange = { titleFi = it },
+            onDescChange = { descFi = it },
+            scaleFactor = scaleFactor,
+            titleFieldLabel = "Sivupalkin otsikko (FI)",
+            descFieldLabel = "Sivupalkin kuvausteksti (FI)"
+        )
 
         Spacer(modifier = Modifier.height((12 * scaleFactor).dp))
 
         // EN Card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = Color.White)
-        ) {
-            Column(modifier = Modifier.padding((16 * scaleFactor).dp)) {
-                Text("English (EN)", fontWeight = FontWeight.Bold, fontSize = (18 * scaleFactor).sp, color = MainOrange)
-                Spacer(modifier = Modifier.height((8 * scaleFactor).dp))
-                OutlinedTextField(
-                    value = titleEn,
-                    onValueChange = { titleEn = it },
-                    label = { Text("Sidebar Title (EN)") },
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Spacer(modifier = Modifier.height((8 * scaleFactor).dp))
-                OutlinedTextField(
-                    value = descEn,
-                    onValueChange = { descEn = it },
-                    label = { Text("Sidebar Description (EN)") },
-                    modifier = Modifier.fillMaxWidth(),
-                    minLines = 2
-                )
-            }
-        }
+        SidebarLanguageCard(
+            languageLabel = "English (EN)",
+            titleText = titleEn,
+            descText = descEn,
+            onTitleChange = { titleEn = it },
+            onDescChange = { descEn = it },
+            scaleFactor = scaleFactor,
+            titleFieldLabel = "Sidebar Title (EN)",
+            descFieldLabel = "Sidebar Description (EN)"
+        )
 
         Spacer(modifier = Modifier.height((12 * scaleFactor).dp))
 
         // SV Card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = Color.White)
-        ) {
-            Column(modifier = Modifier.padding((16 * scaleFactor).dp)) {
-                Text("Svenska (SV)", fontWeight = FontWeight.Bold, fontSize = (18 * scaleFactor).sp, color = MainOrange)
-                Spacer(modifier = Modifier.height((8 * scaleFactor).dp))
-                OutlinedTextField(
-                    value = titleSv,
-                    onValueChange = { titleSv = it },
-                    label = { Text("Sidoinlägg titel (SV)") },
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Spacer(modifier = Modifier.height((8 * scaleFactor).dp))
-                OutlinedTextField(
-                    value = descSv,
-                    onValueChange = { descSv = it },
-                    label = { Text("Sidoinlägg beskrivning (SV)") },
-                    modifier = Modifier.fillMaxWidth(),
-                    minLines = 2
-                )
-            }
-        }
+        SidebarLanguageCard(
+            languageLabel = "Svenska (SV)",
+            titleText = titleSv,
+            descText = descSv,
+            onTitleChange = { titleSv = it },
+            onDescChange = { descSv = it },
+            scaleFactor = scaleFactor,
+            titleFieldLabel = "Sidoinlägg titel (SV)",
+            descFieldLabel = "Sidoinlägg beskrivning (SV)"
+        )
 
         Spacer(modifier = Modifier.height((20 * scaleFactor).dp))
 
-        Row(
+        val maxTitleCap = 160
+        val maxDescCap = 260
+        val totalBudget = 380
+
+        val isFiOver = titleFi.length > maxTitleCap || descFi.length > maxDescCap || (titleFi.length + descFi.length) > totalBudget
+        val isEnOver = titleEn.length > maxTitleCap || descEn.length > maxDescCap || (titleEn.length + descEn.length) > totalBudget
+        val isSvOver = titleSv.length > maxTitleCap || descSv.length > maxDescCap || (titleSv.length + descSv.length) > totalBudget
+        val isAnyOverLimit = isFiOver || isEnOver || isSvOver
+
+        Column(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.End
+            horizontalAlignment = Alignment.End
         ) {
-            OutlinedButton(
-                onClick = {
-                    viewModel.resetSidebarTexts()
-                    titleFi = viewModel.getSidebarTitle("FI")
-                    descFi = viewModel.getSidebarDesc("FI")
-                    titleEn = viewModel.getSidebarTitle("EN")
-                    descEn = viewModel.getSidebarDesc("EN")
-                    titleSv = viewModel.getSidebarTitle("SV")
-                    descSv = viewModel.getSidebarDesc("SV")
-                    Toast.makeText(context, "Oletustekstit palautettu!", Toast.LENGTH_SHORT).show()
-                },
-                modifier = Modifier.height((48 * scaleFactor).dp)
-            ) {
-                Text("Palauta oletukset")
+            if (isAnyOverLimit) {
+                Text(
+                    text = "⚠️ Teksti ylittää sallitun pituuden! (Otsikko max 160, Kuvaus max 260, Yhteensä max 380)",
+                    color = MaterialTheme.colorScheme.error,
+                    fontSize = (13 * scaleFactor).sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
             }
 
-            Spacer(modifier = Modifier.width((16 * scaleFactor).dp))
-
-            Button(
-                onClick = {
-                    viewModel.saveSidebarTexts(
-                        titleFi = titleFi, descFi = descFi,
-                        titleEn = titleEn, descEn = descEn,
-                        titleSv = titleSv, descSv = descSv
-                    )
-                    Toast.makeText(context, "Sivupalkin tekstit tallennettu!", Toast.LENGTH_SHORT).show()
-                },
-                modifier = Modifier.height((48 * scaleFactor).dp),
-                colors = ButtonDefaults.buttonColors(containerColor = MainOrange)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Tallenna tekstit", color = Color.White)
+                OutlinedButton(
+                    onClick = {
+                        viewModel.resetSidebarTexts()
+                        titleFi = viewModel.getSidebarTitle("FI")
+                        descFi = viewModel.getSidebarDesc("FI")
+                        titleEn = viewModel.getSidebarTitle("EN")
+                        descEn = viewModel.getSidebarDesc("EN")
+                        titleSv = viewModel.getSidebarTitle("SV")
+                        descSv = viewModel.getSidebarDesc("SV")
+                        Toast.makeText(context, "Oletustekstit palautettu!", Toast.LENGTH_SHORT).show()
+                    },
+                    modifier = Modifier.height((48 * scaleFactor).dp)
+                ) {
+                    Text("Palauta oletukset")
+                }
+
+                Spacer(modifier = Modifier.width((16 * scaleFactor).dp))
+
+                Button(
+                    onClick = {
+                        viewModel.saveSidebarTexts(
+                            titleFi = titleFi, descFi = descFi,
+                            titleEn = titleEn, descEn = descEn,
+                            titleSv = titleSv, descSv = descSv
+                        )
+                        Toast.makeText(context, "Sivupalkin tekstit tallennettu!", Toast.LENGTH_SHORT).show()
+                    },
+                    enabled = !isAnyOverLimit,
+                    modifier = Modifier.height((48 * scaleFactor).dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MainOrange,
+                        disabledContainerColor = Color.LightGray
+                    )
+                ) {
+                    Text("Tallenna tekstit", color = Color.White)
+                }
             }
         }
 
         Spacer(modifier = Modifier.height((24 * scaleFactor).dp))
+    }
+}
+
+@Composable
+private fun SidebarLanguageCard(
+    languageLabel: String,
+    titleText: String,
+    descText: String,
+    onTitleChange: (String) -> Unit,
+    onDescChange: (String) -> Unit,
+    scaleFactor: Float,
+    titleFieldLabel: String,
+    descFieldLabel: String
+) {
+    val totalBudget = 380
+    val maxTitleCap = 160
+    val maxDescCap = 260
+
+    val maxTitleLen = (totalBudget - descText.length).coerceIn(0, maxTitleCap)
+    val maxDescLen = (totalBudget - titleText.length).coerceIn(0, maxDescCap)
+    val currentTotal = titleText.length + descText.length
+    val isOverLimit = currentTotal > totalBudget || titleText.length > maxTitleCap || descText.length > maxDescCap
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = if (isOverLimit) Color(0xFFFFF0F0) else Color.White
+        ),
+        border = if (isOverLimit) BorderStroke(1.dp, MaterialTheme.colorScheme.error) else null
+    ) {
+        Column(modifier = Modifier.padding((16 * scaleFactor).dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = languageLabel,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = (18 * scaleFactor).sp,
+                    color = MainOrange
+                )
+                Text(
+                    text = if (isOverLimit) "⚠️ Ylikoko: $currentTotal / $totalBudget merkkiä" else "Yhteensä: $currentTotal / $totalBudget merkkiä",
+                    fontSize = (13 * scaleFactor).sp,
+                    color = if (isOverLimit) MaterialTheme.colorScheme.error else Color.Gray,
+                    fontWeight = if (isOverLimit) FontWeight.Bold else FontWeight.Normal
+                )
+            }
+
+            Spacer(modifier = Modifier.height((8 * scaleFactor).dp))
+
+            // Title Field
+            OutlinedTextField(
+                value = titleText,
+                onValueChange = { newText ->
+                    if (newText.length <= maxTitleLen) {
+                        onTitleChange(newText)
+                    } else {
+                        onTitleChange(newText.take(maxTitleLen))
+                    }
+                },
+                label = { Text(titleFieldLabel) },
+                isError = isOverLimit,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 2.dp, end = 4.dp),
+                horizontalArrangement = Arrangement.End
+            ) {
+                val titleRemaining = maxTitleLen - titleText.length
+                Text(
+                    text = if (titleRemaining < 0) "${titleText.length} / $maxTitleLen (Max $maxTitleCap)" else "${titleText.length} / $maxTitleLen merkkiä (Jäljellä: $titleRemaining)",
+                    fontSize = (12 * scaleFactor).sp,
+                    color = if (titleRemaining < 0 || titleText.length > maxTitleCap) MaterialTheme.colorScheme.error else Color.Gray
+                )
+            }
+
+            Spacer(modifier = Modifier.height((10 * scaleFactor).dp))
+
+            // Desc Field
+            OutlinedTextField(
+                value = descText,
+                onValueChange = { newText ->
+                    if (newText.length <= maxDescLen) {
+                        onDescChange(newText)
+                    } else {
+                        onDescChange(newText.take(maxDescLen))
+                    }
+                },
+                label = { Text(descFieldLabel) },
+                isError = isOverLimit,
+                modifier = Modifier.fillMaxWidth(),
+                minLines = 2
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 2.dp, end = 4.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (isOverLimit) {
+                    TextButton(
+                        onClick = {
+                            val newTitle = titleText.take(160)
+                            val newDesc = descText.take(220)
+                            onTitleChange(newTitle)
+                            onDescChange(newDesc)
+                        },
+                        contentPadding = PaddingValues(0.dp)
+                    ) {
+                        Text("Karsi sallittuun pituuteen (160 + 220)", fontSize = (12 * scaleFactor).sp, color = MainOrange)
+                    }
+                } else {
+                    Spacer(modifier = Modifier.width(1.dp))
+                }
+
+                val descRemaining = maxDescLen - descText.length
+                Text(
+                    text = if (descRemaining < 0) "${descText.length} / $maxDescLen (Max $maxDescCap)" else "${descText.length} / $maxDescLen merkkiä (Jäljellä: $descRemaining)",
+                    fontSize = (12 * scaleFactor).sp,
+                    color = if (descRemaining < 0 || descText.length > maxDescCap) MaterialTheme.colorScheme.error else Color.Gray
+                )
+            }
+        }
     }
 }
