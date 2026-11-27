@@ -300,11 +300,33 @@ class FeedbackViewModel(
             for ((lqId, choice) in state.landingAnswers) {
                 val lq = activeLandingQuestions.value.find { it.id == lqId }
                 val lqText = lq?.textFi ?: "Sivu 1 kysymys"
+
+                // Solution A: Map selected option in EN/SV back to canonical Finnish option text at same index
+                val mappedChoice = if (lq != null) {
+                    val lang = state.selectedLanguage
+                    val currentLangRawOptions = when (lang) {
+                        "EN" -> lq.optionsEn.ifEmpty { lq.optionsFi }
+                        "SV" -> lq.optionsSv.ifEmpty { lq.optionsFi }
+                        else -> lq.optionsFi
+                    }
+                    val currentLangList = currentLangRawOptions.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+                    val fiList = lq.optionsFi.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+
+                    val selectedIndex = currentLangList.indexOf(choice)
+                    if (selectedIndex >= 0 && selectedIndex < fiList.size) {
+                        fiList[selectedIndex]
+                    } else {
+                        choice
+                    }
+                } else {
+                    choice
+                }
+
                 answerList.add(
                     FeedbackAnswer(
                         feedbackId = feedbackId,
                         questionId = 1000 + lqId,
-                        questionTextSnapshot = "[Sivu 1] $lqText: $choice",
+                        questionTextSnapshot = "[Sivu 1] $lqText: $mappedChoice",
                         rating = 1
                     )
                 )
