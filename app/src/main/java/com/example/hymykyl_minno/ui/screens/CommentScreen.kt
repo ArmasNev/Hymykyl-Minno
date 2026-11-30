@@ -107,7 +107,7 @@ fun CommentScreen(
 
                     OutlinedTextField(
                         value = uiState.comment,
-                        onValueChange = { viewModel.updateComment(it) },
+                        onValueChange = { viewModel.updateComment(it.take(500)) },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(fieldHeight),
@@ -130,6 +130,22 @@ fun CommentScreen(
                             unfocusedBorderColor = Color.LightGray
                         )
                     )
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 4.dp, end = 4.dp),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        val commentLen = uiState.comment.length
+                        val isMax = commentLen >= 500
+                        Text(
+                            text = "$commentLen / 500 merkkiä",
+                            fontSize = (15 * scaleFactor).sp,
+                            color = if (isMax) MaterialTheme.colorScheme.error else Color.Gray,
+                            fontWeight = if (isMax) FontWeight.Bold else FontWeight.Normal
+                        )
+                    }
 
                     Spacer(modifier = Modifier.height(16.dp))
 

@@ -574,6 +574,14 @@ class FeedbackViewModel(
         }
     }
 
+    private fun sanitizeCsvField(value: String): String {
+        var cleaned = value.replace("\n", " ").replace(",", ";").replace("\"", "\"\"")
+        if (cleaned.startsWith("=") || cleaned.startsWith("+") || cleaned.startsWith("-") || cleaned.startsWith("@")) {
+            cleaned = "'$cleaned"
+        }
+        return cleaned
+    }
+
     // CSV Data Exporter (Wide Format - 1 Clean Row Per Submission)
     suspend fun generateCsvContent(feedbackList: List<Feedback>): String {
         val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
@@ -602,7 +610,7 @@ class FeedbackViewModel(
         // Rows
         for (item in feedbackList) {
             val dateStr = dateFormat.format(Date(item.timestamp))
-            val cleanComment = item.comment.replace("\n", " ").replace(",", ";")
+            val cleanComment = sanitizeCsvField(item.comment)
 
             val matchingService = freshServices.find { it.serviceKey.equals(item.service, ignoreCase = true) }
             val displayServiceName = when {
@@ -613,7 +621,7 @@ class FeedbackViewModel(
                 }
                 else -> item.service
             }
-            val cleanService = displayServiceName.replace(",", ";")
+            val cleanService = sanitizeCsvField(displayServiceName)
 
             sb.append("${item.id},\"$dateStr\",\"${item.languageUsed}\",\"$cleanService\",${item.npsRating}")
 
@@ -626,9 +634,10 @@ class FeedbackViewModel(
                     it.questionId == (1000 + lq.id) ||
                     it.questionTextSnapshot.contains(lq.textFi, ignoreCase = true)
                 }
-                val choiceText = if (ans != null) {
-                    ans.questionTextSnapshot.substringAfter(": ").replace(",", ";")
+                val rawChoice = if (ans != null) {
+                    ans.questionTextSnapshot.substringAfter(": ")
                 } else ""
+                val choiceText = sanitizeCsvField(rawChoice)
                 sb.append(",\"$choiceText\"")
             }
 

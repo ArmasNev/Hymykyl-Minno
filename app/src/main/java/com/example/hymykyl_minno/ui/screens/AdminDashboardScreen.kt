@@ -756,20 +756,20 @@ fun AdminDashboardScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedTextField(
                         value = textFi,
-                        onValueChange = { textFi = it },
-                        label = { Text("Suomi (FI)") },
+                        onValueChange = { textFi = it.take(150) },
+                        label = { Text("Suomi (FI) (${textFi.length}/150)") },
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = textEn,
-                        onValueChange = { textEn = it },
-                        label = { Text("Englanti (EN)") },
+                        onValueChange = { textEn = it.take(150) },
+                        label = { Text("Englanti (EN) (${textEn.length}/150)") },
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = textSv,
-                        onValueChange = { textSv = it },
-                        label = { Text("Ruotsi (SV)") },
+                        onValueChange = { textSv = it.take(150) },
+                        label = { Text("Ruotsi (SV) (${textSv.length}/150)") },
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -897,20 +897,20 @@ fun AdminDashboardScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedTextField(
                         value = textFi,
-                        onValueChange = { textFi = it },
-                        label = { Text("Suomi (FI)") },
+                        onValueChange = { textFi = it.take(150) },
+                        label = { Text("Suomi (FI) (${textFi.length}/150)") },
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = textEn,
-                        onValueChange = { textEn = it },
-                        label = { Text("Englanti (EN)") },
+                        onValueChange = { textEn = it.take(150) },
+                        label = { Text("Englanti (EN) (${textEn.length}/150)") },
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = textSv,
-                        onValueChange = { textSv = it },
-                        label = { Text("Ruotsi (SV)") },
+                        onValueChange = { textSv = it.take(150) },
+                        label = { Text("Ruotsi (SV) (${textSv.length}/150)") },
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
