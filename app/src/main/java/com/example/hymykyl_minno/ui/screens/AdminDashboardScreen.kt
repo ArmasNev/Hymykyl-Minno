@@ -820,38 +820,38 @@ fun AdminDashboardScreen(
                 ) {
                     OutlinedTextField(
                         value = textFi,
-                        onValueChange = { textFi = it },
-                        label = { Text("Kysymys (FI) esim. Oletko?") },
+                        onValueChange = { textFi = it.take(100) },
+                        label = { Text("Kysymys (FI) esim. Oletko? (${textFi.length}/100)") },
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = optionsFi,
-                        onValueChange = { optionsFi = it },
-                        label = { Text("Vaihtoehdot pilkulla eroteltuna (FI)") },
+                        onValueChange = { optionsFi = it.take(120) },
+                        label = { Text("Vaihtoehdot pilkulla eroteltuna (FI) (${optionsFi.length}/120)") },
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = textEn,
-                        onValueChange = { textEn = it },
-                        label = { Text("Question (EN)") },
+                        onValueChange = { textEn = it.take(100) },
+                        label = { Text("Question (EN) (${textEn.length}/100)") },
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = optionsEn,
-                        onValueChange = { optionsEn = it },
-                        label = { Text("Options separated by comma (EN)") },
+                        onValueChange = { optionsEn = it.take(120) },
+                        label = { Text("Options separated by comma (EN) (${optionsEn.length}/120)") },
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = textSv,
-                        onValueChange = { textSv = it },
-                        label = { Text("Fråga (SV)") },
+                        onValueChange = { textSv = it.take(100) },
+                        label = { Text("Fråga (SV) (${textSv.length}/100)") },
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = optionsSv,
-                        onValueChange = { optionsSv = it },
-                        label = { Text("Alternativ separerade med kommatecken (SV)") },
+                        onValueChange = { optionsSv = it.take(120) },
+                        label = { Text("Alternativ (SV) (${optionsSv.length}/120)") },
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -956,38 +956,38 @@ fun AdminDashboardScreen(
                 ) {
                     OutlinedTextField(
                         value = textFi,
-                        onValueChange = { textFi = it },
-                        label = { Text("Kysymys (FI)") },
+                        onValueChange = { textFi = it.take(100) },
+                        label = { Text("Kysymys (FI) (${textFi.length}/100)") },
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = optionsFi,
-                        onValueChange = { optionsFi = it },
-                        label = { Text("Vaihtoehdot pilkulla eroteltuna (FI)") },
+                        onValueChange = { optionsFi = it.take(120) },
+                        label = { Text("Vaihtoehdot pilkulla eroteltuna (FI) (${optionsFi.length}/120)") },
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = textEn,
-                        onValueChange = { textEn = it },
-                        label = { Text("Question (EN)") },
+                        onValueChange = { textEn = it.take(100) },
+                        label = { Text("Question (EN) (${textEn.length}/100)") },
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = optionsEn,
-                        onValueChange = { optionsEn = it },
-                        label = { Text("Options (EN)") },
+                        onValueChange = { optionsEn = it.take(120) },
+                        label = { Text("Options (EN) (${optionsEn.length}/120)") },
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = textSv,
-                        onValueChange = { textSv = it },
-                        label = { Text("Fråga (SV)") },
+                        onValueChange = { textSv = it.take(100) },
+                        label = { Text("Fråga (SV) (${textSv.length}/100)") },
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = optionsSv,
-                        onValueChange = { optionsSv = it },
-                        label = { Text("Alternativ (SV)") },
+                        onValueChange = { optionsSv = it.take(120) },
+                        label = { Text("Alternativ (SV) (${optionsSv.length}/120)") },
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
