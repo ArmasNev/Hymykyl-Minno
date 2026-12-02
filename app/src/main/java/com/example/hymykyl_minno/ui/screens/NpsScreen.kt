@@ -72,7 +72,8 @@ fun NpsScreen(
                     Text(text = AppStrings.stepIndicator(1, lang), color = Color.DarkGray, fontSize = stepFontSize, fontWeight = FontWeight.SemiBold)
                     LanguageSelector(
                         selectedLanguage = lang,
-                        onLanguageSelected = { viewModel.updateLanguage(it) }
+                        onLanguageSelected = { viewModel.updateLanguage(it) },
+                        fontSize = stepFontSize
                     )
                 }
 

@@ -30,7 +30,7 @@ fun ServiceSelectionScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val lang = uiState.selectedLanguage
-    val dbServices by viewModel.serviceOptions.collectAsState()
+    val dbServices by viewModel.activeServiceOptions.collectAsState()
 
     FeedbackLayout(
         selectedLanguage = lang,

@@ -87,6 +87,7 @@ fun AdminDashboardScreen(
 
     var editingService by remember { mutableStateOf<ServiceOption?>(null) }
     var deletingService by remember { mutableStateOf<ServiceOption?>(null) }
+    var permanentDeletingService by remember { mutableStateOf<ServiceOption?>(null) }
     var showAddServiceDialog by remember { mutableStateOf(false) }
 
     var editingLandingQuestion by remember { mutableStateOf<LandingQuestion?>(null) }
@@ -684,10 +685,13 @@ fun AdminDashboardScreen(
                                 verticalArrangement = Arrangement.spacedBy((16 * scaleFactor).dp)
                             ) {
                                 items(services) { s ->
+                                    val isArchived = s.isArchived
                                     Card(
                                         modifier = Modifier.fillMaxWidth(),
-                                        colors = CardDefaults.cardColors(containerColor = Color.White),
-                                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                                        colors = CardDefaults.cardColors(
+                                            containerColor = if (isArchived) Color(0xFFF2F2F2) else Color.White
+                                        ),
+                                        elevation = CardDefaults.cardElevation(defaultElevation = if (isArchived) 0.dp else 2.dp)
                                     ) {
                                         Row(
                                             modifier = Modifier
@@ -697,31 +701,67 @@ fun AdminDashboardScreen(
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Column(modifier = Modifier.weight(1f)) {
-                                                Text(text = "FI: ${s.textFi}", fontWeight = FontWeight.Bold, fontSize = cardTextFiFontSize, color = TextDark)
+                                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                                    Text(
+                                                        text = "FI: ${s.textFi}",
+                                                        fontWeight = FontWeight.Bold,
+                                                        fontSize = cardTextFiFontSize,
+                                                        color = if (isArchived) Color.Gray else TextDark
+                                                    )
+                                                    if (isArchived) {
+                                                        Spacer(modifier = Modifier.width(8.dp))
+                                                        Surface(
+                                                            color = Color.LightGray,
+                                                            shape = MaterialTheme.shapes.extraSmall
+                                                        ) {
+                                                            Text(
+                                                                text = "Arkistoitu",
+                                                                fontSize = (12 * scaleFactor).sp,
+                                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                                                color = Color.DarkGray
+                                                            )
+                                                        }
+                                                    }
+                                                }
                                                 Spacer(modifier = Modifier.height(4.dp))
                                                 Text(text = "EN: ${s.textEn}", fontSize = cardTextOtherFontSize, color = Color.Gray)
                                                 Spacer(modifier = Modifier.height(2.dp))
                                                 Text(text = "SV: ${s.textSv}", fontSize = cardTextOtherFontSize, color = Color.Gray)
                                             }
 
-                                            Row {
-                                                IconButton(
-                                                    onClick = { viewModel.moveServiceUp(s) },
-                                                    enabled = s != services.firstOrNull()
-                                                ) {
-                                                    Icon(Icons.Default.KeyboardArrowUp, contentDescription = "Siirrä ylös", tint = Color.Gray, modifier = Modifier.size(iconSize))
-                                                }
-                                                IconButton(
-                                                    onClick = { viewModel.moveServiceDown(s) },
-                                                    enabled = s != services.lastOrNull()
-                                                ) {
-                                                    Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Siirrä alas", tint = Color.Gray, modifier = Modifier.size(iconSize))
-                                                }
-                                                IconButton(onClick = { editingService = s }) {
-                                                    Icon(Icons.Default.Edit, contentDescription = "Muokkaa", tint = MainOrange, modifier = Modifier.size(iconSize))
-                                                }
-                                                IconButton(onClick = { deletingService = s }) {
-                                                    Icon(Icons.Default.Delete, contentDescription = "Poista", tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(iconSize))
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                if (isArchived) {
+                                                    Button(
+                                                        onClick = { viewModel.restoreServiceOption(s) },
+                                                        colors = ButtonDefaults.buttonColors(containerColor = MainOrange),
+                                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                                    ) {
+                                                        Icon(Icons.Default.Refresh, contentDescription = "Palauta", tint = Color.White, modifier = Modifier.size((18 * scaleFactor).dp))
+                                                        Spacer(modifier = Modifier.width(4.dp))
+                                                        Text("Palauta", fontSize = (14 * scaleFactor).sp, color = Color.White)
+                                                    }
+                                                    IconButton(onClick = { permanentDeletingService = s }) {
+                                                        Icon(Icons.Default.Delete, contentDescription = "Poista lopullisesti", tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(iconSize))
+                                                    }
+                                                } else {
+                                                    IconButton(
+                                                        onClick = { viewModel.moveServiceUp(s) },
+                                                        enabled = s != services.firstOrNull { !it.isArchived }
+                                                    ) {
+                                                        Icon(Icons.Default.KeyboardArrowUp, contentDescription = "Siirrä ylös", tint = Color.Gray, modifier = Modifier.size(iconSize))
+                                                    }
+                                                    IconButton(
+                                                        onClick = { viewModel.moveServiceDown(s) },
+                                                        enabled = s != services.lastOrNull { !it.isArchived }
+                                                    ) {
+                                                        Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Siirrä alas", tint = Color.Gray, modifier = Modifier.size(iconSize))
+                                                    }
+                                                    IconButton(onClick = { editingService = s }) {
+                                                        Icon(Icons.Default.Edit, contentDescription = "Muokkaa", tint = MainOrange, modifier = Modifier.size(iconSize))
+                                                    }
+                                                    IconButton(onClick = { deletingService = s }) {
+                                                        Icon(Icons.Default.Delete, contentDescription = "Arkistoi", tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(iconSize))
+                                                    }
                                                 }
                                             }
                                         }
@@ -1223,12 +1263,12 @@ fun AdminDashboardScreen(
         )
     }
 
-    // Delete Service Confirmation Dialog
+    // Archive Service Confirmation Dialog (Soft Delete)
     deletingService?.let { s ->
         AlertDialog(
             onDismissRequest = { deletingService = null },
-            title = { Text("Poista palvelu?", fontSize = 20.sp) },
-            text = { Text("Haluatko varmasti poistaa palvelun: \"${s.textFi}\"?", fontSize = 16.sp) },
+            title = { Text("Arkistoi palvelu?", fontSize = 20.sp) },
+            text = { Text("Haluatko siirtää palvelun \"${s.textFi}\" arkistoon? Palvelu piilotetaan kyselystä, mutta se voidaan palauttaa myöhemmin.", fontSize = 16.sp) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -1237,11 +1277,36 @@ fun AdminDashboardScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Poista", color = Color.White, fontSize = 16.sp)
+                    Text("Arkistoi", color = Color.White, fontSize = 16.sp)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { deletingService = null }) {
+                    Text("Peruuta", fontSize = 16.sp)
+                }
+            }
+        )
+    }
+
+    // Permanent Delete Service Confirmation Dialog
+    permanentDeletingService?.let { s ->
+        AlertDialog(
+            onDismissRequest = { permanentDeletingService = null },
+            title = { Text("Poista palvelu lopullisesti?", fontSize = 20.sp) },
+            text = { Text("Haluatko varmasti poistaa palvelun \"${s.textFi}\" kokonaan tietokannasta?", fontSize = 16.sp) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        viewModel.permanentlyDeleteServiceOption(s)
+                        permanentDeletingService = null
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                ) {
+                    Text("Poista lopullisesti", color = Color.White, fontSize = 16.sp)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { permanentDeletingService = null }) {
                     Text("Peruuta", fontSize = 16.sp)
                 }
             }

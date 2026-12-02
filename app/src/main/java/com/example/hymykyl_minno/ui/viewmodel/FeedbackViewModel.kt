@@ -69,6 +69,10 @@ class FeedbackViewModel(
         .map { list -> list.distinctBy { it.serviceKey } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    val activeServiceOptions: StateFlow<List<ServiceOption>> = repository.getAllServices()
+        .map { list -> list.filter { !it.isArchived }.distinctBy { it.serviceKey } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
     val landingQuestions: StateFlow<List<LandingQuestion>> = repository.getAllLandingQuestions()
         .map { list -> list.distinctBy { it.questionKey } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -543,6 +547,18 @@ class FeedbackViewModel(
     }
 
     fun deleteServiceOption(service: ServiceOption) {
+        viewModelScope.launch {
+            repository.updateService(service.copy(isArchived = true))
+        }
+    }
+
+    fun restoreServiceOption(service: ServiceOption) {
+        viewModelScope.launch {
+            repository.updateService(service.copy(isArchived = false))
+        }
+    }
+
+    fun permanentlyDeleteServiceOption(service: ServiceOption) {
         viewModelScope.launch {
             repository.deleteService(service)
         }

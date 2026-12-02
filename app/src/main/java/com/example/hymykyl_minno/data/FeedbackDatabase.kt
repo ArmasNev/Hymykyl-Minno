@@ -11,7 +11,7 @@ import kotlinx.coroutines.launch
 
 @Database(
     entities = [Feedback::class, AdminUser::class, SurveyQuestion::class, FeedbackAnswer::class, ServiceOption::class, LandingQuestion::class],
-    version = 6,
+    version = 7,
     exportSchema = false
 )
 abstract class FeedbackDatabase : RoomDatabase() {
