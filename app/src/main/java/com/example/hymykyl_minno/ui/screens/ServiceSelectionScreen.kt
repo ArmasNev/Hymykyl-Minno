@@ -48,6 +48,10 @@ fun ServiceSelectionScreen(
             val serviceFontSize = (22 * scaleFactor).sp
             val gridSpacing = (16 * scaleFactor).dp
 
+            val navButtonHeight = (64 * scaleFactor).dp
+            val navButtonWidth = (180 * scaleFactor).dp
+            val navFontSize = (22 * scaleFactor).sp
+
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -92,7 +96,6 @@ fun ServiceSelectionScreen(
                         Button(
                             onClick = {
                                 viewModel.updateService(option.serviceKey)
-                                onNext()
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -117,24 +120,32 @@ fun ServiceSelectionScreen(
 
                 Spacer(modifier = Modifier.height((16 * scaleFactor).dp))
 
-                // Footer Navigation
+                // Standardized Footer Navigation Bar (Matching Steps 1, 3, & 4)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    OutlinedButton(
-                        onClick = onBack,
-                        modifier = Modifier.height((64 * scaleFactor).dp).width((180 * scaleFactor).dp)
-                    ) {
-                        Text(text = AppStrings.btnBack(lang), fontSize = (22 * scaleFactor).sp)
+                    TextButton(onClick = onBack) {
+                        Text(text = AppStrings.btnBack(lang), color = Color.Gray, fontSize = navFontSize)
                     }
 
                     TextButton(
                         onClick = onSkip,
                         colors = ButtonDefaults.textButtonColors(contentColor = Color.Gray)
                     ) {
-                        Text(text = AppStrings.btnSkip(lang), fontSize = (22 * scaleFactor).sp)
+                        Text(text = AppStrings.btnSkip(lang), fontSize = navFontSize)
+                    }
+
+                    Button(
+                        onClick = onNext,
+                        enabled = uiState.selectedService.isNotBlank(),
+                        modifier = Modifier
+                            .height(navButtonHeight)
+                            .width(navButtonWidth),
+                        colors = ButtonDefaults.buttonColors(containerColor = MainOrange)
+                    ) {
+                        Text(text = AppStrings.btnNext(lang), fontSize = navFontSize, color = Color.White)
                     }
                 }
             }
