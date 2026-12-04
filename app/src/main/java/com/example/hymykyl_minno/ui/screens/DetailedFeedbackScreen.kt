@@ -96,7 +96,10 @@ fun DetailedFeedbackScreen(
 
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    val serviceLocalized = viewModel.getLocalizedServiceName(uiState.selectedService, lang)
+                    val services by viewModel.serviceOptions.collectAsState()
+                    val serviceLocalized = remember(uiState.selectedService, lang, services) {
+                        viewModel.getLocalizedServiceName(uiState.selectedService, lang)
+                    }
                     Text(
                         text = AppStrings.detailedTitle(serviceLocalized, lang),
                         fontSize = titleFontSize,

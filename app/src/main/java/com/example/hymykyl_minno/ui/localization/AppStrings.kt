@@ -71,42 +71,42 @@ object AppStrings {
     }
 
     fun localizedServiceName(canonicalName: String, lang: String): String = when (canonicalName) {
-        "Suun terveydenhuolto" -> when (lang) {
+        "Suun terveydenhuolto", "SERVICE_1" -> when (lang) {
             "EN" -> "Oral Health Care"
             "SV" -> "Munhälsovård"
             else -> "Suun terveydenhuolto"
         }
-        "Fysioterapia & osteopatia" -> when (lang) {
+        "Fysioterapia & osteopatia", "SERVICE_2" -> when (lang) {
             "EN" -> "Physiotherapy & Osteopathy"
             "SV" -> "Fysioterapi & osteopati"
             else -> "Fysioterapia & osteopatia"
         }
-        "Senioripalvelut" -> when (lang) {
+        "Senioripalvelut", "SERVICE_3" -> when (lang) {
             "EN" -> "Senior Services"
             "SV" -> "Seniortjänster"
             else -> "Senioripalvelut"
         }
-        "Perhepalvelut" -> when (lang) {
+        "Perhepalvelut", "SERVICE_4" -> when (lang) {
             "EN" -> "Family Services"
             "SV" -> "Familjetjänster"
             else -> "Perhepalvelut"
         }
-        "Aikuisneuvola" -> when (lang) {
+        "Aikuisneuvola", "SERVICE_5" -> when (lang) {
             "EN" -> "Adult Health Clinic"
             "SV" -> "Vuxenrådgivning"
             else -> "Aikuisneuvola"
         }
-        "Toimintaterapia" -> when (lang) {
+        "Toimintaterapia", "SERVICE_6" -> when (lang) {
             "EN" -> "Occupational Therapy"
             "SV" -> "Arbetsterapi"
             else -> "Toimintaterapia"
         }
-        "Apuvälinepalvelut" -> when (lang) {
+        "Apuvälinepalvelut", "SERVICE_7" -> when (lang) {
             "EN" -> "Assistive Device Services"
             "SV" -> "Hjälpmedelstjänster"
             else -> "Apuvälinepalvelut"
         }
-        "Matalan kynnyksen palvelut" -> when (lang) {
+        "Matalan kynnyksen palvelut", "SERVICE_8" -> when (lang) {
             "EN" -> "Low-Threshold Services"
             "SV" -> "Lågsköskeltjänster"
             else -> "Matalan kynnyksen palvelut"
