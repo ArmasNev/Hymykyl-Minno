@@ -3,6 +3,8 @@ package com.example.hymykyl_minno.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
@@ -13,8 +15,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -38,24 +42,30 @@ fun CommentScreen(
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
 
-    FeedbackLayout(selectedLanguage = lang) {
+    FeedbackLayout(
+        selectedLanguage = lang,
+        customTitle = viewModel.getSidebarTitle(lang),
+        customDesc = viewModel.getSidebarDesc(lang)
+    ) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            val isLargeScreen = maxWidth >= 1100.dp
+            val scaleFactor = (maxWidth / 1280.dp).coerceIn(0.85f, 1.55f)
 
-            val titleFontSize = if (isLargeScreen) 36.sp else 28.sp
-            val titleLineHeight = if (isLargeScreen) 44.sp else 36.sp
-            val subtitleFontSize = if (isLargeScreen) 18.sp else 15.sp
-            val stepFontSize = if (isLargeScreen) 17.sp else 15.sp
-            val fieldHeight = if (isLargeScreen) 200.dp else 160.dp
-            val navButtonHeight = if (isLargeScreen) 60.dp else 52.dp
-            val navButtonWidth = if (isLargeScreen) 190.dp else 170.dp
-            val navFontSize = if (isLargeScreen) 19.sp else 17.sp
-            val reminderFontSize = if (isLargeScreen) 15.sp else 13.sp
+            val titleFontSize = (38 * scaleFactor).sp
+            val titleLineHeight = (46 * scaleFactor).sp
+            val subtitleFontSize = (22 * scaleFactor).sp
+            val stepFontSize = (20 * scaleFactor).sp
+            val fieldHeight = (180 * scaleFactor).dp
+            val navButtonHeight = (64 * scaleFactor).dp
+            val navButtonWidth = (220 * scaleFactor).dp
+            val navFontSize = (22 * scaleFactor).sp
+            val reminderFontSize = (19 * scaleFactor).sp
+            val inputFontSize = (22 * scaleFactor).sp
 
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(32.dp)
+                    .padding((32 * scaleFactor).dp)
+                    .imePadding()
                     .pointerInput(Unit) {
                         detectTapGestures {
                             focusManager.clearFocus()
@@ -63,6 +73,7 @@ fun CommentScreen(
                         }
                     }
             ) {
+                // Fixed Header Row
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -71,71 +82,103 @@ fun CommentScreen(
                     Text(text = AppStrings.stepIndicator(4, lang), color = Color.Gray, fontSize = stepFontSize)
                 }
 
-                Spacer(modifier = Modifier.height(20.dp))
-
-                Text(
-                    text = AppStrings.commentTitle(lang),
-                    fontSize = titleFontSize,
-                    lineHeight = titleLineHeight,
-                    fontWeight = FontWeight.Bold,
-                    color = TextDark
-                )
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Text(
-                    text = AppStrings.commentSubtitle(lang),
-                    color = Color.Gray,
-                    fontSize = subtitleFontSize
-                )
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                OutlinedTextField(
-                    value = uiState.comment,
-                    onValueChange = { viewModel.updateComment(it) },
+                // Central Centered Area
+                Column(
                     modifier = Modifier
+                        .weight(1f)
                         .fillMaxWidth()
-                        .height(fieldHeight),
-                    placeholder = { Text(text = AppStrings.commentPlaceholder(lang), fontSize = subtitleFontSize) },
-                    keyboardOptions = KeyboardOptions(
-                        imeAction = ImeAction.Done
-                    ),
-                    keyboardActions = KeyboardActions(
-                        onDone = {
-                            focusManager.clearFocus()
-                            keyboardController?.hide()
-                        }
-                    ),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = MainOrange,
-                        unfocusedBorderColor = Color.LightGray
-                    )
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(Color(0xFFFFF9E5))
-                        .padding(14.dp)
+                        .verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
                 ) {
                     Text(
-                        text = when (lang) {
-                            "EN" -> "Reminder: Please do not include personal data like your name, email, or phone number."
-                            "SV" -> "Påminnelse: Vänligen skriv inte personuppgifter som namn, e-post eller telefonnummer."
-                            else -> "Muistutus: ethän kirjoita henkilötietoja, kuten nimeä, sähköpostia tai puhelinnumeroa."
-                        },
-                        color = Color(0xFF856404),
-                        fontSize = reminderFontSize
+                        text = AppStrings.commentTitle(lang),
+                        fontSize = titleFontSize,
+                        lineHeight = titleLineHeight,
+                        fontWeight = FontWeight.Bold,
+                        color = TextDark,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
                     )
+
+                    Spacer(modifier = Modifier.height(6.dp))
+
+                    Text(
+                        text = AppStrings.commentSubtitle(lang),
+                        color = Color.Gray,
+                        fontSize = subtitleFontSize,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    OutlinedTextField(
+                        value = uiState.comment,
+                        onValueChange = { viewModel.updateComment(it.take(500)) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(fieldHeight),
+                        textStyle = TextStyle(
+                            fontSize = inputFontSize,
+                            color = TextDark
+                        ),
+                        placeholder = { Text(text = AppStrings.commentPlaceholder(lang), fontSize = inputFontSize, color = Color.Gray) },
+                        keyboardOptions = KeyboardOptions(
+                            imeAction = ImeAction.Done
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onDone = {
+                                focusManager.clearFocus()
+                                keyboardController?.hide()
+                            }
+                        ),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = MainOrange,
+                            unfocusedBorderColor = Color.LightGray
+                        )
+                    )
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 4.dp, end = 4.dp),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        val commentLen = uiState.comment.length
+                        val isMax = commentLen >= 500
+                        Text(
+                            text = "$commentLen / 500 merkkiä",
+                            fontSize = (15 * scaleFactor).sp,
+                            color = if (isMax) MaterialTheme.colorScheme.error else Color.Gray,
+                            fontWeight = if (isMax) FontWeight.Bold else FontWeight.Normal
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(Color(0xFFFFF9E5))
+                            .padding(14.dp)
+                    ) {
+                        Text(
+                            text = when (lang) {
+                                "EN" -> "Reminder: Please do not include personal data like your name, email, or phone number."
+                                "SV" -> "Påminnelse: Vänligen skriv inte personuppgifter som namn, e-post eller telefonnummer."
+                                else -> "Muistutus: ethän kirjoita henkilötietoja, kuten nimeä, sähköpostia tai puhelinnumeroa."
+                            },
+                            color = Color(0xFF856404),
+                            fontSize = reminderFontSize
+                        )
+                    }
                 }
 
-                Spacer(modifier = Modifier.weight(1f))
-
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 12.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {

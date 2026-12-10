@@ -8,6 +8,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.hymykyl_minno.ui.theme.MainOrange
@@ -16,7 +18,8 @@ import com.example.hymykyl_minno.ui.theme.MainOrange
 fun LanguageSelector(
     selectedLanguage: String,
     onLanguageSelected: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    fontSize: TextUnit = 22.sp
 ) {
     val languages = listOf("FI", "EN", "SV")
 
@@ -29,10 +32,12 @@ fun LanguageSelector(
             val isSelected = lang == selectedLanguage
             Text(
                 text = lang,
-                fontSize = 16.sp,
-                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                color = if (isSelected) MainOrange else Color.Gray,
-                modifier = Modifier.clickable { onLanguageSelected(lang) }
+                fontSize = fontSize,
+                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
+                color = if (isSelected) MainOrange else Color.DarkGray,
+                modifier = Modifier
+                    .clickable { onLanguageSelected(lang) }
+                    .padding(horizontal = 8.dp, vertical = 4.dp)
             )
         }
     }

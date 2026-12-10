@@ -8,8 +8,10 @@ import com.example.hymykyl_minno.data.AdminUser
 import com.example.hymykyl_minno.data.Feedback
 import com.example.hymykyl_minno.data.FeedbackAnswer
 import com.example.hymykyl_minno.data.FeedbackRepository
+import com.example.hymykyl_minno.data.LandingQuestion
 import com.example.hymykyl_minno.data.ServiceOption
 import com.example.hymykyl_minno.data.SurveyQuestion
+import com.example.hymykyl_minno.ui.localization.AppStrings
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,9 +30,11 @@ data class FeedbackUiState(
     val npsRating: Int = 0,
     val selectedService: String = "",
     val detailedRatings: Map<Int, Int> = emptyMap(),
+    val landingAnswers: Map<Int, String> = emptyMap(),
     val comment: String = "",
     val isSubmitted: Boolean = false,
-    val animationStyle: String = "FADE_EXPAND"
+    val animationStyle: String = "FADE_EXPAND",
+    val sidebarUpdateTrigger: Long = 0L
 )
 
 class FeedbackViewModel(
@@ -57,8 +61,24 @@ class FeedbackViewModel(
         .map { list -> list.distinctBy { it.questionKey } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    val activeSurveyQuestions: StateFlow<List<SurveyQuestion>> = repository.getAllQuestions()
+        .map { list -> list.filter { !it.isArchived }.distinctBy { it.questionKey } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
     val serviceOptions: StateFlow<List<ServiceOption>> = repository.getAllServices()
         .map { list -> list.distinctBy { it.serviceKey } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val activeServiceOptions: StateFlow<List<ServiceOption>> = repository.getAllServices()
+        .map { list -> list.filter { !it.isArchived }.distinctBy { it.serviceKey } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val landingQuestions: StateFlow<List<LandingQuestion>> = repository.getAllLandingQuestions()
+        .map { list -> list.distinctBy { it.questionKey } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val activeLandingQuestions: StateFlow<List<LandingQuestion>> = repository.getAllLandingQuestions()
+        .map { list -> list.filter { !it.isArchived }.take(3).distinctBy { it.questionKey } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     init {
@@ -161,6 +181,60 @@ class FeedbackViewModel(
         }
     }
 
+    // Service Name Localization Lookup
+    fun getLocalizedServiceName(serviceKey: String, lang: String): String {
+        if (serviceKey.isBlank()) return ""
+        val option = serviceOptions.value.find { it.serviceKey.equals(serviceKey, ignoreCase = true) }
+            ?: serviceOptions.value.find { it.textFi.equals(serviceKey, ignoreCase = true) }
+        return if (option != null) {
+            when (lang) {
+                "EN" -> option.textEn.ifEmpty { option.textFi }
+                "SV" -> option.textSv.ifEmpty { option.textFi }
+                else -> option.textFi
+            }
+        } else {
+            AppStrings.localizedServiceName(serviceKey, lang)
+        }
+    }
+
+    // Sidebar Customization
+    fun getSidebarTitle(lang: String): String {
+        val key = "SIDEBAR_TITLE_$lang"
+        val stored = prefs?.getString(key, null)
+        return if (!stored.isNullOrBlank()) stored else AppStrings.sidebarTitle(lang)
+    }
+
+    fun getSidebarDesc(lang: String): String {
+        val key = "SIDEBAR_DESC_$lang"
+        val stored = prefs?.getString(key, null)
+        return if (!stored.isNullOrBlank()) stored else AppStrings.sidebarDesc(lang)
+    }
+
+    fun saveSidebarTexts(
+        titleFi: String, descFi: String,
+        titleEn: String, descEn: String,
+        titleSv: String, descSv: String
+    ) {
+        prefs?.edit()
+            ?.putString("SIDEBAR_TITLE_FI", titleFi.trim())
+            ?.putString("SIDEBAR_DESC_FI", descFi.trim())
+            ?.putString("SIDEBAR_TITLE_EN", titleEn.trim())
+            ?.putString("SIDEBAR_DESC_EN", descEn.trim())
+            ?.putString("SIDEBAR_TITLE_SV", titleSv.trim())
+            ?.putString("SIDEBAR_DESC_SV", descSv.trim())
+            ?.apply()
+        _uiState.update { it.copy(sidebarUpdateTrigger = System.currentTimeMillis()) }
+    }
+
+    fun resetSidebarTexts() {
+        prefs?.edit()
+            ?.remove("SIDEBAR_TITLE_FI")?.remove("SIDEBAR_DESC_FI")
+            ?.remove("SIDEBAR_TITLE_EN")?.remove("SIDEBAR_DESC_EN")
+            ?.remove("SIDEBAR_TITLE_SV")?.remove("SIDEBAR_DESC_SV")
+            ?.apply()
+        _uiState.update { it.copy(sidebarUpdateTrigger = System.currentTimeMillis()) }
+    }
+
     fun updateLanguage(lang: String) {
         _uiState.update { it.copy(selectedLanguage = lang) }
     }
@@ -172,6 +246,18 @@ class FeedbackViewModel(
 
     fun updateNpsRating(rating: Int) {
         _uiState.update { it.copy(npsRating = rating) }
+    }
+
+    fun updateLandingAnswer(questionId: Int, choice: String) {
+        _uiState.update { state ->
+            val updatedMap = state.landingAnswers.toMutableMap()
+            if (updatedMap[questionId] == choice) {
+                updatedMap.remove(questionId) // Deselect if tapped again
+            } else {
+                updatedMap[questionId] = choice
+            }
+            state.copy(landingAnswers = updatedMap)
+        }
     }
 
     fun updateService(service: String) {
@@ -213,6 +299,44 @@ class FeedbackViewModel(
             val currentQuestions = repository.getAllQuestions().first().distinctBy { it.questionKey }
 
             val answerList = mutableListOf<FeedbackAnswer>()
+
+            // Save landing question selections
+            for ((lqId, choice) in state.landingAnswers) {
+                val lq = activeLandingQuestions.value.find { it.id == lqId }
+                val lqText = lq?.textFi ?: "Sivu 1 kysymys"
+
+                // Solution A: Map selected option in EN/SV back to canonical Finnish option text at same index
+                val mappedChoice = if (lq != null) {
+                    val lang = state.selectedLanguage
+                    val currentLangRawOptions = when (lang) {
+                        "EN" -> lq.optionsEn.ifEmpty { lq.optionsFi }
+                        "SV" -> lq.optionsSv.ifEmpty { lq.optionsFi }
+                        else -> lq.optionsFi
+                    }
+                    val currentLangList = currentLangRawOptions.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+                    val fiList = lq.optionsFi.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+
+                    val selectedIndex = currentLangList.indexOf(choice)
+                    if (selectedIndex >= 0 && selectedIndex < fiList.size) {
+                        fiList[selectedIndex]
+                    } else {
+                        choice
+                    }
+                } else {
+                    choice
+                }
+
+                answerList.add(
+                    FeedbackAnswer(
+                        feedbackId = feedbackId,
+                        questionId = 1000 + lqId,
+                        questionTextSnapshot = "[Sivu 1] $lqText: $mappedChoice",
+                        rating = 1
+                    )
+                )
+            }
+
+            // Save detailed question ratings
             for (i in currentQuestions.indices) {
                 val rating = state.detailedRatings[i] ?: 0
                 if (rating > 0) {
@@ -257,7 +381,7 @@ class FeedbackViewModel(
         return admin.passwordHash == password
     }
 
-    // Question Management
+    // Question Management (Step 3 Detailed Survey Questions)
     fun updateQuestion(question: SurveyQuestion) {
         viewModelScope.launch {
             repository.updateQuestion(question)
@@ -280,6 +404,18 @@ class FeedbackViewModel(
     }
 
     fun deleteQuestion(question: SurveyQuestion) {
+        viewModelScope.launch {
+            repository.updateQuestion(question.copy(isArchived = true))
+        }
+    }
+
+    fun restoreQuestion(question: SurveyQuestion) {
+        viewModelScope.launch {
+            repository.updateQuestion(question.copy(isArchived = false))
+        }
+    }
+
+    fun permanentlyDeleteQuestion(question: SurveyQuestion) {
         viewModelScope.launch {
             repository.deleteQuestion(question)
         }
@@ -311,6 +447,83 @@ class FeedbackViewModel(
         }
     }
 
+    // Landing Question Management (Step 1 Freeform Multiple Choice, Max 3)
+    fun addLandingQuestion(
+        textFi: String, textEn: String, textSv: String,
+        optionsFi: String, optionsEn: String, optionsSv: String
+    ) {
+        viewModelScope.launch {
+            val currentList = landingQuestions.value
+            val activeCount = currentList.count { !it.isArchived }
+            if (activeCount >= 3) return@launch // Enforce max 3 active questions
+
+            val nextOrder = (currentList.maxOfOrNull { it.displayOrder } ?: 0) + 1
+            val newQ = LandingQuestion(
+                questionKey = "LANDING_Q_${System.currentTimeMillis()}",
+                textFi = textFi.trim(),
+                textEn = textEn.trim().ifEmpty { textFi.trim() },
+                textSv = textSv.trim().ifEmpty { textFi.trim() },
+                optionsFi = optionsFi.trim(),
+                optionsEn = optionsEn.trim().ifEmpty { optionsFi.trim() },
+                optionsSv = optionsSv.trim().ifEmpty { optionsFi.trim() },
+                displayOrder = nextOrder
+            )
+            repository.insertLandingQuestion(newQ)
+        }
+    }
+
+    fun updateLandingQuestion(question: LandingQuestion) {
+        viewModelScope.launch {
+            repository.updateLandingQuestion(question)
+        }
+    }
+
+    fun deleteLandingQuestion(question: LandingQuestion) {
+        viewModelScope.launch {
+            repository.updateLandingQuestion(question.copy(isArchived = true))
+        }
+    }
+
+    fun restoreLandingQuestion(question: LandingQuestion) {
+        viewModelScope.launch {
+            val activeCount = landingQuestions.value.count { !it.isArchived }
+            if (activeCount >= 3) return@launch // Enforce max 3 active limit
+            repository.updateLandingQuestion(question.copy(isArchived = false))
+        }
+    }
+
+    fun permanentlyDeleteLandingQuestion(question: LandingQuestion) {
+        viewModelScope.launch {
+            repository.deleteLandingQuestion(question)
+        }
+    }
+
+    fun moveLandingQuestionUp(question: LandingQuestion) {
+        viewModelScope.launch {
+            val list = landingQuestions.value
+            val index = list.indexOfFirst { it.id == question.id }
+            if (index > 0) {
+                val prev = list[index - 1]
+                val tempOrder = question.displayOrder
+                repository.updateLandingQuestion(question.copy(displayOrder = prev.displayOrder))
+                repository.updateLandingQuestion(prev.copy(displayOrder = tempOrder))
+            }
+        }
+    }
+
+    fun moveLandingQuestionDown(question: LandingQuestion) {
+        viewModelScope.launch {
+            val list = landingQuestions.value
+            val index = list.indexOfFirst { it.id == question.id }
+            if (index >= 0 && index < list.size - 1) {
+                val next = list[index + 1]
+                val tempOrder = question.displayOrder
+                repository.updateLandingQuestion(question.copy(displayOrder = next.displayOrder))
+                repository.updateLandingQuestion(next.copy(displayOrder = tempOrder))
+            }
+        }
+    }
+
     // Service Option Management
     fun updateServiceOption(service: ServiceOption) {
         viewModelScope.launch {
@@ -334,6 +547,18 @@ class FeedbackViewModel(
     }
 
     fun deleteServiceOption(service: ServiceOption) {
+        viewModelScope.launch {
+            repository.updateService(service.copy(isArchived = true))
+        }
+    }
+
+    fun restoreServiceOption(service: ServiceOption) {
+        viewModelScope.launch {
+            repository.updateService(service.copy(isArchived = false))
+        }
+    }
+
+    fun permanentlyDeleteServiceOption(service: ServiceOption) {
         viewModelScope.launch {
             repository.deleteService(service)
         }
@@ -365,17 +590,32 @@ class FeedbackViewModel(
         }
     }
 
+    private fun sanitizeCsvField(value: String): String {
+        var cleaned = value.replace("\n", " ").replace(",", ";").replace("\"", "\"\"")
+        if (cleaned.startsWith("=") || cleaned.startsWith("+") || cleaned.startsWith("-") || cleaned.startsWith("@")) {
+            cleaned = "'$cleaned"
+        }
+        return cleaned
+    }
+
     // CSV Data Exporter (Wide Format - 1 Clean Row Per Submission)
     suspend fun generateCsvContent(feedbackList: List<Feedback>): String {
         val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
         val freshAnswers = repository.getAllAnswersDirect()
+        val freshServices = repository.getAllServices().first().distinctBy { it.serviceKey }
         val answersMap = freshAnswers.groupBy { it.feedbackId }
-        val currentQuestions = repository.getAllQuestions().first().distinctBy { it.questionKey }
+        val currentQuestions = repository.getAllQuestions().first().filter { !it.isArchived }.distinctBy { it.questionKey }
+        val currentLandingQuestions = repository.getAllLandingQuestions().first().filter { !it.isArchived }.take(3).distinctBy { it.questionKey }
 
         val sb = StringBuilder()
 
         // Header
         sb.append("Palaute_ID,Päivämäärä,Kieli,Palvelu,NPS_Arvio")
+        for (i in currentLandingQuestions.indices) {
+            val lq = currentLandingQuestions[i]
+            val cleanLqText = lq.textFi.replace("\n", " ").replace(",", ";")
+            sb.append(",\"Sivu1_K${i + 1}: $cleanLqText\"")
+        }
         for (i in currentQuestions.indices) {
             val q = currentQuestions[i]
             val cleanQText = q.textFi.replace("\n", " ").replace(",", ";")
@@ -386,12 +626,38 @@ class FeedbackViewModel(
         // Rows
         for (item in feedbackList) {
             val dateStr = dateFormat.format(Date(item.timestamp))
-            val cleanComment = item.comment.replace("\n", " ").replace(",", ";")
-            val cleanService = item.service.replace(",", ";")
+            val cleanComment = sanitizeCsvField(item.comment)
+
+            val matchingService = freshServices.find { it.serviceKey.equals(item.service, ignoreCase = true) }
+            val displayServiceName = when {
+                matchingService != null -> when (item.languageUsed) {
+                    "EN" -> matchingService.textEn.ifEmpty { matchingService.textFi }
+                    "SV" -> matchingService.textSv.ifEmpty { matchingService.textFi }
+                    else -> matchingService.textFi
+                }
+                else -> item.service
+            }
+            val cleanService = sanitizeCsvField(displayServiceName)
 
             sb.append("${item.id},\"$dateStr\",\"${item.languageUsed}\",\"$cleanService\",${item.npsRating}")
 
             val itemAnswers = answersMap[item.id]
+
+            // Landing question choices
+            for (i in currentLandingQuestions.indices) {
+                val lq = currentLandingQuestions[i]
+                val ans = itemAnswers?.find {
+                    it.questionId == (1000 + lq.id) ||
+                    it.questionTextSnapshot.contains(lq.textFi, ignoreCase = true)
+                }
+                val rawChoice = if (ans != null) {
+                    ans.questionTextSnapshot.substringAfter(": ")
+                } else ""
+                val choiceText = sanitizeCsvField(rawChoice)
+                sb.append(",\"$choiceText\"")
+            }
+
+            // Survey question ratings
             for (i in currentQuestions.indices) {
                 val q = currentQuestions[i]
                 val ans = itemAnswers?.find {

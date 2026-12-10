@@ -39,7 +39,7 @@ fun DetailedFeedbackScreen(
     val uiState by viewModel.uiState.collectAsState()
     val lang = uiState.selectedLanguage
     val animStyle = uiState.animationStyle
-    val dbQuestions by viewModel.surveyQuestions.collectAsState()
+    val dbQuestions by viewModel.activeSurveyQuestions.collectAsState()
 
     val fallbackQuestions = listOf(
         "Palvelut olivat helposti saatavilla",
@@ -62,23 +62,27 @@ fun DetailedFeedbackScreen(
     val listState = rememberLazyListState()
     val coroutineScope = rememberCoroutineScope()
 
-    FeedbackLayout(selectedLanguage = lang) {
+    FeedbackLayout(
+        selectedLanguage = lang,
+        customTitle = viewModel.getSidebarTitle(lang),
+        customDesc = viewModel.getSidebarDesc(lang)
+    ) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            val isLargeScreen = maxWidth >= 1100.dp
+            val scaleFactor = (maxWidth / 1280.dp).coerceIn(0.85f, 1.55f)
 
-            val titleFontSize = if (isLargeScreen) 34.sp else 26.sp
-            val titleLineHeight = if (isLargeScreen) 42.sp else 34.sp
-            val stepFontSize = if (isLargeScreen) 17.sp else 15.sp
-            val navButtonHeight = if (isLargeScreen) 60.dp else 52.dp
-            val navButtonWidth = if (isLargeScreen) 170.dp else 150.dp
-            val navFontSize = if (isLargeScreen) 19.sp else 17.sp
-            val activeQFontSize = if (isLargeScreen) 26.sp else 22.sp
-            val inactiveQFontSize = if (isLargeScreen) 18.sp else 15.sp
+            val titleFontSize = (36 * scaleFactor).sp
+            val titleLineHeight = (44 * scaleFactor).sp
+            val stepFontSize = (20 * scaleFactor).sp
+            val navButtonHeight = (64 * scaleFactor).dp
+            val navButtonWidth = (180 * scaleFactor).dp
+            val navFontSize = (22 * scaleFactor).sp
+            val activeQFontSize = (30 * scaleFactor).sp
+            val inactiveQFontSize = (22 * scaleFactor).sp
 
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 32.dp, vertical = 32.dp)
+                    .padding(horizontal = (32 * scaleFactor).dp, vertical = (32 * scaleFactor).dp)
             ) {
                 // Header (fixed)
                 Column {
@@ -92,7 +96,10 @@ fun DetailedFeedbackScreen(
 
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    val serviceLocalized = AppStrings.localizedServiceName(uiState.selectedService, lang)
+                    val services by viewModel.serviceOptions.collectAsState()
+                    val serviceLocalized = remember(uiState.selectedService, lang, services) {
+                        viewModel.getLocalizedServiceName(uiState.selectedService, lang)
+                    }
                     Text(
                         text = AppStrings.detailedTitle(serviceLocalized, lang),
                         fontSize = titleFontSize,
@@ -109,7 +116,7 @@ fun DetailedFeedbackScreen(
                     LazyColumn(
                         state = listState,
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(top = 180.dp, bottom = 300.dp)
+                        contentPadding = PaddingValues(top = (180 * scaleFactor).dp, bottom = (300 * scaleFactor).dp)
                     ) {
                         itemsIndexed(questions) { index, question ->
                             val currentRating = uiState.detailedRatings[index] ?: 0
@@ -186,16 +193,16 @@ fun QuestionItem(
     rating: Int,
     isActive: Boolean,
     animationStyle: String = "FADE_EXPAND",
-    activeFontSize: androidx.compose.ui.unit.TextUnit = 22.sp,
-    inactiveFontSize: androidx.compose.ui.unit.TextUnit = 15.sp,
+    activeFontSize: androidx.compose.ui.unit.TextUnit = 30.sp,
+    inactiveFontSize: androidx.compose.ui.unit.TextUnit = 22.sp,
     onActivate: () -> Unit,
     onRatingSelected: (Int) -> Unit
 ) {
-    val duration = 400
+    val duration = 500
     val enterTransition = when (animationStyle) {
         "FADE_ONLY" -> fadeIn(animationSpec = tween(400))
         "SLIDE_HORIZONTAL" -> slideInHorizontally(animationSpec = tween(duration, easing = FastOutSlowInEasing)) + fadeIn(animationSpec = tween(duration))
-        "SPRING_BOUNCE" -> expandVertically(animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessLow))
+        "SPRING_BOUNCE" -> scaleIn(animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = 120f), initialScale = 0.72f) + expandVertically(animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = 120f)) + fadeIn(animationSpec = tween(550))
         "INSTANT" -> EnterTransition.None
         else -> expandVertically(animationSpec = tween(duration, easing = FastOutSlowInEasing)) + fadeIn(animationSpec = tween(duration))
     }
@@ -203,7 +210,7 @@ fun QuestionItem(
     val exitTransition = when (animationStyle) {
         "FADE_ONLY" -> fadeOut(animationSpec = tween(400))
         "SLIDE_HORIZONTAL" -> slideOutHorizontally(animationSpec = tween(duration, easing = FastOutSlowInEasing)) + fadeOut(animationSpec = tween(duration))
-        "SPRING_BOUNCE" -> shrinkVertically(animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessLow))
+        "SPRING_BOUNCE" -> scaleOut(animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 120f), targetScale = 0.72f) + shrinkVertically(animationSpec = tween(300)) + fadeOut(animationSpec = tween(300))
         "INSTANT" -> ExitTransition.None
         else -> shrinkVertically(animationSpec = tween(duration, easing = FastOutSlowInEasing)) + fadeOut(animationSpec = tween(duration))
     }
