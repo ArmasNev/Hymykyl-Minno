@@ -50,6 +50,13 @@ class MainActivity : ComponentActivity() {
     fun enableKioskMode() {
         isKioskDisabled = false
 
+        // Programmatically start Screen Pinning (LockTask)
+        try {
+            startLockTask()
+        } catch (_: Exception) {
+            // Safe fallback if LockTask is not allowed or supported
+        }
+
         // Hide System Bars
         val window = window
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -78,6 +85,13 @@ class MainActivity : ComponentActivity() {
 
     fun disableKioskMode() {
         isKioskDisabled = true
+
+        // Stop Screen Pinning
+        try {
+            stopLockTask()
+        } catch (_: Exception) {
+            // Safe fallback
+        }
 
         // Reveal System Bars
         val window = window
