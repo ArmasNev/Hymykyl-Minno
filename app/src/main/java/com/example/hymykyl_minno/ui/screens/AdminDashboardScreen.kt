@@ -162,6 +162,11 @@ fun AdminDashboardScreen(
                     Tab(
                         selected = selectedTab == 3,
                         onClick = { selectedTab = 3 },
+                        text = { Text("Avoin palaute", fontSize = tabFontSize) }
+                    )
+                    Tab(
+                        selected = selectedTab == 4,
+                        onClick = { selectedTab = 4 },
                         text = { Text("Sivupalkki", fontSize = tabFontSize) }
                     )
                 }
@@ -772,6 +777,14 @@ fun AdminDashboardScreen(
                     }
 
                     3 -> {
+                        // Page 4 Editor Tab
+                        Page4EditorSection(
+                            viewModel = viewModel,
+                            scaleFactor = scaleFactor
+                        )
+                    }
+
+                    4 -> {
                         // Sidebar Editor Tab
                         SidebarEditorSection(
                             viewModel = viewModel,
@@ -1507,6 +1520,238 @@ private fun SidebarEditorSection(
                 ) {
                     Text("Tallenna tekstit", color = Color.White)
                 }
+            }
+        }
+
+        Spacer(modifier = Modifier.height((24 * scaleFactor).dp))
+    }
+}
+
+@Composable
+private fun Page4EditorSection(
+    viewModel: FeedbackViewModel,
+    scaleFactor: Float
+) {
+    var titleFi by remember { mutableStateOf(viewModel.getPage4Title("FI")) }
+    var subFi by remember { mutableStateOf(viewModel.getPage4Subtitle("FI")) }
+    var privFi by remember { mutableStateOf(viewModel.getPage4Privacy("FI")) }
+
+    var titleEn by remember { mutableStateOf(viewModel.getPage4Title("EN")) }
+    var subEn by remember { mutableStateOf(viewModel.getPage4Subtitle("EN")) }
+    var privEn by remember { mutableStateOf(viewModel.getPage4Privacy("EN")) }
+
+    var titleSv by remember { mutableStateOf(viewModel.getPage4Title("SV")) }
+    var subSv by remember { mutableStateOf(viewModel.getPage4Subtitle("SV")) }
+    var privSv by remember { mutableStateOf(viewModel.getPage4Privacy("SV")) }
+
+    val context = LocalContext.current
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+    ) {
+        Text(
+            text = "Muokkaa Sivun 4 (Avoin palaute) tekstejä",
+            fontSize = (20 * scaleFactor).sp,
+            fontWeight = FontWeight.Bold,
+            color = TextDark
+        )
+        Spacer(modifier = Modifier.height((4 * scaleFactor).dp))
+        Text(
+            text = "Voit mukauttaa kyselyn 4. sivun otsikoita ja tietosuojalaatikon tekstejä eri kielille. Muutokset eivät vaikuta CSV-raportin sarakkeisiin (Aina \"Kommentti\").",
+            color = Color.Gray,
+            fontSize = (15 * scaleFactor).sp
+        )
+
+        Spacer(modifier = Modifier.height((16 * scaleFactor).dp))
+
+        // CARD 1: Pääotsikko (Title)
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = Color.White),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        ) {
+            Column(modifier = Modifier.padding((16 * scaleFactor).dp)) {
+                Text(
+                    text = "1. Pääotsikko",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = (17 * scaleFactor).sp,
+                    color = MainOrange
+                )
+                Spacer(modifier = Modifier.height((10 * scaleFactor).dp))
+
+                OutlinedTextField(
+                    value = titleFi,
+                    onValueChange = { titleFi = it.take(120) },
+                    label = { Text("Suomi (FI)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    supportingText = { Text("${titleFi.length} / 120 merkkiä", color = Color.Gray) }
+                )
+                Spacer(modifier = Modifier.height((8 * scaleFactor).dp))
+
+                OutlinedTextField(
+                    value = titleEn,
+                    onValueChange = { titleEn = it.take(120) },
+                    label = { Text("English (EN)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    supportingText = { Text("${titleEn.length} / 120 merkkiä", color = Color.Gray) }
+                )
+                Spacer(modifier = Modifier.height((8 * scaleFactor).dp))
+
+                OutlinedTextField(
+                    value = titleSv,
+                    onValueChange = { titleSv = it.take(120) },
+                    label = { Text("Svenska (SV)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    supportingText = { Text("${titleSv.length} / 120 merkkiä", color = Color.Gray) }
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height((16 * scaleFactor).dp))
+
+        // CARD 2: Alaotsikko (Subtitle)
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = Color.White),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        ) {
+            Column(modifier = Modifier.padding((16 * scaleFactor).dp)) {
+                Text(
+                    text = "2. Alaotsikko",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = (17 * scaleFactor).sp,
+                    color = MainOrange
+                )
+                Spacer(modifier = Modifier.height((10 * scaleFactor).dp))
+
+                OutlinedTextField(
+                    value = subFi,
+                    onValueChange = { subFi = it.take(150) },
+                    label = { Text("Suomi (FI)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    supportingText = { Text("${subFi.length} / 150 merkkiä", color = Color.Gray) }
+                )
+                Spacer(modifier = Modifier.height((8 * scaleFactor).dp))
+
+                OutlinedTextField(
+                    value = subEn,
+                    onValueChange = { subEn = it.take(150) },
+                    label = { Text("English (EN)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    supportingText = { Text("${subEn.length} / 150 merkkiä", color = Color.Gray) }
+                )
+                Spacer(modifier = Modifier.height((8 * scaleFactor).dp))
+
+                OutlinedTextField(
+                    value = subSv,
+                    onValueChange = { subSv = it.take(150) },
+                    label = { Text("Svenska (SV)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    supportingText = { Text("${subSv.length} / 150 merkkiä", color = Color.Gray) }
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height((16 * scaleFactor).dp))
+
+        // CARD 3: Tietosuojamuistutus (Privacy Warning)
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = Color.White),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        ) {
+            Column(modifier = Modifier.padding((16 * scaleFactor).dp)) {
+                Text(
+                    text = "3. Tietosuojamuistutus",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = (17 * scaleFactor).sp,
+                    color = MainOrange
+                )
+                Spacer(modifier = Modifier.height((10 * scaleFactor).dp))
+
+                OutlinedTextField(
+                    value = privFi,
+                    onValueChange = { privFi = it.take(250) },
+                    label = { Text("Suomi (FI)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    minLines = 2,
+                    maxLines = 3,
+                    supportingText = { Text("${privFi.length} / 250 merkkiä", color = Color.Gray) }
+                )
+                Spacer(modifier = Modifier.height((8 * scaleFactor).dp))
+
+                OutlinedTextField(
+                    value = privEn,
+                    onValueChange = { privEn = it.take(250) },
+                    label = { Text("English (EN)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    minLines = 2,
+                    maxLines = 3,
+                    supportingText = { Text("${privEn.length} / 250 merkkiä", color = Color.Gray) }
+                )
+                Spacer(modifier = Modifier.height((8 * scaleFactor).dp))
+
+                OutlinedTextField(
+                    value = privSv,
+                    onValueChange = { privSv = it.take(250) },
+                    label = { Text("Svenska (SV)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    minLines = 2,
+                    maxLines = 3,
+                    supportingText = { Text("${privSv.length} / 250 merkkiä", color = Color.Gray) }
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height((20 * scaleFactor).dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            OutlinedButton(
+                onClick = {
+                    viewModel.resetPage4Texts()
+                    titleFi = viewModel.getPage4Title("FI")
+                    subFi = viewModel.getPage4Subtitle("FI")
+                    privFi = viewModel.getPage4Privacy("FI")
+                    titleEn = viewModel.getPage4Title("EN")
+                    subEn = viewModel.getPage4Subtitle("EN")
+                    privEn = viewModel.getPage4Privacy("EN")
+                    titleSv = viewModel.getPage4Title("SV")
+                    subSv = viewModel.getPage4Subtitle("SV")
+                    privSv = viewModel.getPage4Privacy("SV")
+                    Toast.makeText(context, "Sivun 4 oletustekstit palautettu!", Toast.LENGTH_SHORT).show()
+                },
+                modifier = Modifier.height((48 * scaleFactor).dp)
+            ) {
+                Text("Palauta sivu 4 oletukset")
+            }
+
+            Spacer(modifier = Modifier.width((16 * scaleFactor).dp))
+
+            Button(
+                onClick = {
+                    viewModel.savePage4Texts(
+                        titleFi = titleFi, subFi = subFi, privFi = privFi,
+                        titleEn = titleEn, subEn = subEn, privEn = privEn,
+                        titleSv = titleSv, subSv = subSv, privSv = privSv
+                    )
+                    Toast.makeText(context, "Sivun 4 tekstit tallennettu!", Toast.LENGTH_SHORT).show()
+                },
+                modifier = Modifier.height((48 * scaleFactor).dp),
+                colors = ButtonDefaults.buttonColors(containerColor = MainOrange)
+            ) {
+                Text("Tallenna sivu 4 tekstit", color = Color.White)
             }
         }
 

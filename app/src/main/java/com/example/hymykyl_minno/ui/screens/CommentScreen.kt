@@ -42,6 +42,12 @@ fun CommentScreen(
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
 
+    // Observe trigger to re-eval custom Page 4 texts when saved in Admin Dashboard
+    val updateTrigger = uiState.sidebarUpdateTrigger
+    val page4Title = remember(lang, updateTrigger) { viewModel.getPage4Title(lang) }
+    val page4Subtitle = remember(lang, updateTrigger) { viewModel.getPage4Subtitle(lang) }
+    val page4Privacy = remember(lang, updateTrigger) { viewModel.getPage4Privacy(lang) }
+
     FeedbackLayout(
         selectedLanguage = lang,
         customTitle = viewModel.getSidebarTitle(lang),
@@ -92,7 +98,7 @@ fun CommentScreen(
                     verticalArrangement = Arrangement.Center
                 ) {
                     Text(
-                        text = AppStrings.commentTitle(lang),
+                        text = page4Title,
                         fontSize = titleFontSize,
                         lineHeight = titleLineHeight,
                         fontWeight = FontWeight.Bold,
@@ -104,7 +110,7 @@ fun CommentScreen(
                     Spacer(modifier = Modifier.height(6.dp))
 
                     Text(
-                        text = AppStrings.commentSubtitle(lang),
+                        text = page4Subtitle,
                         color = Color.Gray,
                         fontSize = subtitleFontSize,
                         textAlign = TextAlign.Center,
@@ -164,11 +170,7 @@ fun CommentScreen(
                             .padding(14.dp)
                     ) {
                         Text(
-                            text = when (lang) {
-                                "EN" -> "Reminder: Please do not include personal data like your name, email, or phone number."
-                                "SV" -> "Påminnelse: Vänligen skriv inte personuppgifter som namn, e-post eller telefonnummer."
-                                else -> "Muistutus: ethän kirjoita henkilötietoja, kuten nimeä, sähköpostia tai puhelinnumeroa."
-                            },
+                            text = page4Privacy,
                             color = Color(0xFF856404),
                             fontSize = reminderFontSize
                         )

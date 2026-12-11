@@ -235,6 +235,65 @@ class FeedbackViewModel(
         _uiState.update { it.copy(sidebarUpdateTrigger = System.currentTimeMillis()) }
     }
 
+    // Page 4 UI Text Customization
+    fun getPage4Title(lang: String): String {
+        val key = "PAGE4_TITLE_$lang"
+        val stored = prefs?.getString(key, null)
+        return if (!stored.isNullOrBlank()) stored else when (lang) {
+            "EN" -> "Would you like to share anything else?"
+            "SV" -> "Vill du berätta någonting annat?"
+            else -> "Haluatko kertoa jotain muuta?"
+        }
+    }
+
+    fun getPage4Subtitle(lang: String): String {
+        val key = "PAGE4_SUB_$lang"
+        val stored = prefs?.getString(key, null)
+        return if (!stored.isNullOrBlank()) stored else when (lang) {
+            "EN" -> "Freeform feedback or development ideas"
+            "SV" -> "Friformig feedback eller utvecklingsidéer"
+            else -> "Vapaamuotoinen palaute tai kehitysideat"
+        }
+    }
+
+    fun getPage4Privacy(lang: String): String {
+        val key = "PAGE4_PRIV_$lang"
+        val stored = prefs?.getString(key, null)
+        return if (!stored.isNullOrBlank()) stored else when (lang) {
+            "EN" -> "Please do not include personal data (e.g., name, personal identity code, or address) in your feedback."
+            "SV" -> "Vänligen inkludera inte personuppgifter (t.ex. namn, personnummer eller adress) i din feedback."
+            else -> "Ethän kirjoita henkilötietoja (esim. nimeä, henkilötunnusta tai osoitetta) palautteeseen."
+        }
+    }
+
+    fun savePage4Texts(
+        titleFi: String, subFi: String, privFi: String,
+        titleEn: String, subEn: String, privEn: String,
+        titleSv: String, subSv: String, privSv: String
+    ) {
+        prefs?.edit()
+            ?.putString("PAGE4_TITLE_FI", titleFi.trim().take(120))
+            ?.putString("PAGE4_SUB_FI", subFi.trim().take(150))
+            ?.putString("PAGE4_PRIV_FI", privFi.trim().take(250))
+            ?.putString("PAGE4_TITLE_EN", titleEn.trim().take(120))
+            ?.putString("PAGE4_SUB_EN", subEn.trim().take(150))
+            ?.putString("PAGE4_PRIV_EN", privEn.trim().take(250))
+            ?.putString("PAGE4_TITLE_SV", titleSv.trim().take(120))
+            ?.putString("PAGE4_SUB_SV", subSv.trim().take(150))
+            ?.putString("PAGE4_PRIV_SV", privSv.trim().take(250))
+            ?.apply()
+        _uiState.update { it.copy(sidebarUpdateTrigger = System.currentTimeMillis()) }
+    }
+
+    fun resetPage4Texts() {
+        prefs?.edit()
+            ?.remove("PAGE4_TITLE_FI")?.remove("PAGE4_SUB_FI")?.remove("PAGE4_PRIV_FI")
+            ?.remove("PAGE4_TITLE_EN")?.remove("PAGE4_SUB_EN")?.remove("PAGE4_PRIV_EN")
+            ?.remove("PAGE4_TITLE_SV")?.remove("PAGE4_SUB_SV")?.remove("PAGE4_PRIV_SV")
+            ?.apply()
+        _uiState.update { it.copy(sidebarUpdateTrigger = System.currentTimeMillis()) }
+    }
+
     fun updateLanguage(lang: String) {
         _uiState.update { it.copy(selectedLanguage = lang) }
     }
